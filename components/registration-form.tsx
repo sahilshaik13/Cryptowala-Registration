@@ -4,11 +4,11 @@ import { useState, useEffect, useCallback } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Shield, RefreshCw, AlertTriangle } from "lucide-react"
 import { PersonalDetailsStep } from "./personal-details-step"
-import { DocumentUploadStep } from "./document-upload-step"
-import { VerificationStep } from "./verification-step"
+import { DocumentUploadStep } from "./document-upload-step" // Import DocumentUploadStep
 import { SuccessStep } from "./success-step"
-import { AlertTriangle, Shield, RefreshCw } from "lucide-react"
+import { VerificationStep } from "./verification-step" // Import VerificationStep
 
 type FormData = {
   fullName: string
@@ -31,8 +31,70 @@ type AIExtractedData = {
     noseShape: string
     faceShape: string
     distinctiveFeatures: string
+    eyeColor: string
+    skinTone: string
+    facialSymmetry: string
+    jawlineDefinition: string
+  }
+  biometricMarkers: {
+    eyebrowShape: string
+    lipShape: string
+    cheekboneProminence: string
+    foreheadSize: string
+    chinShape: string
+    earVisibility: string
+    facialLines: string
+    photoQuality: string
+  }
+  authenticityMarkers: {
+    pixelConsistency: string
+    lightingConsistency: string
+    edgeSharpness: string
+    compressionArtifacts: string
+    backgroundConsistency: string
+    shadowConsistency: string
+    colorGradients: string
+    microExpressions: string
+  }
+  documentIntegrity: {
+    photoAlignment: string
+    photoSize: string
+    photoClarity: string
+    documentWear: string
+    printQuality: string
+    securityFeatures: string
+  }
+  riskAssessment: {
+    deepfakeRisk: string
+    photoSwapRisk: string
+    digitalManipulationRisk: string
+    overallAuthenticityScore: number
   }
   confidence: number
+  // Mobile Face Lock Properties
+  faceEncoding: number[]
+  livenessScore: number
+  faceGeometry: {
+    eyeDistance: number
+    faceRatio: number
+    noseToMouth: number
+    faceWidth: number
+    faceHeight: number
+  }
+  faceQuality: {
+    clarity: number
+    lighting: number
+    angle: number
+    qualityScore: number
+  }
+}
+
+interface DocumentUploadStepProps {
+  formData: FormData
+  isVerifying: boolean
+  verificationError: string
+  onDocumentUpload: (file: File, idType: string) => void
+  onBack: () => void
 }
 
 export function RegistrationForm() {
@@ -378,3 +440,4 @@ function getCookie(name: string): string | null {
 function deleteCookie(name: string) {
   document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/;`
 }
+
