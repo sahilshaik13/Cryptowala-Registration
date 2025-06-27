@@ -25,7 +25,7 @@ export default function HomePage() {
             <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
           </div>
           <p className="text-base md:text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed">
-            Complete your registration with AI-powered face lock verification for enhanced security
+            Complete your registration with AI-powered document verification for enhanced security
           </p>
         </div>
 

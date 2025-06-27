@@ -188,14 +188,12 @@ export function DocumentUploadStep({
 
                 {/* Tips for better results with Mistral */}
                 <div className="mt-6 p-4 bg-orange-900/20 border border-orange-500/30 rounded-lg">
-                  <p className="text-xs text-orange-300 font-medium mb-2">💡 Tips for better face recognition:</p>
+                  <p className="text-xs text-orange-300 font-medium mb-2">💡 Tips for better AI analysis:</p>
                   <ul className="text-xs text-orange-200 space-y-1 text-left">
-                    <li>• Face should be visible (even if slightly blurry)</li>
-                    <li>• Avoid complete shadows or extreme darkness</li>
-                    <li>• Any angle is acceptable as long as face is detectable</li>
-                    <li>• Sunglasses are okay if eyes are partially visible</li>
-                    <li>• System accepts lower quality images for accessibility</li>
-                    <li>• Focus on face visibility rather than perfect clarity</li>
+                    <li>• Ensure document is well-lit and clear</li>
+                    <li>• All text should be clearly visible</li>
+                    <li>• Avoid shadows or glare on the document</li>
+                    <li>• Take photo straight-on (not at an angle)</li>
                   </ul>
                 </div>
               </>

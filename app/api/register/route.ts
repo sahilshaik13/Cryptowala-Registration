@@ -44,13 +44,10 @@ export async function POST(request: NextRequest) {
         "userInputData.dateOfBirth": userInputData.dateOfBirth,
       }),
 
-      // Advanced facial similarity check with face encoding
+      // Advanced facial similarity check
       collection
         .find({
           $or: [
-            // Face encoding similarity check
-            { "aiExtractedData.faceEncoding": { $exists: true, $ne: null } },
-
             // Exact facial description match
             { "aiExtractedData.faceDescription": aiExtractedData.faceDescription },
 
@@ -153,36 +150,21 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Enhanced facial duplicate detection with face encoding
+    // Enhanced facial duplicate detection
     if (facialMatches && facialMatches.length > 0) {
       const strongMatch = facialMatches.find((match) => {
-        // Check face encoding similarity if available
-        if (aiExtractedData.faceEncoding && match.aiExtractedData?.faceEncoding) {
-          const encodingSimilarity = calculateFaceEncodingSimilarity(
-            aiExtractedData.faceEncoding,
-            match.aiExtractedData.faceEncoding,
-          )
-          if (encodingSimilarity > 85) return true
-        }
-
-        // Fallback to traditional facial similarity
         const similarity = calculateFacialSimilarity(aiExtractedData, match.aiExtractedData)
         return similarity > 85 // 85% similarity threshold
       })
 
       if (strongMatch) {
-        const similarityScore =
-          aiExtractedData.faceEncoding && strongMatch.aiExtractedData?.faceEncoding
-            ? calculateFaceEncodingSimilarity(aiExtractedData.faceEncoding, strongMatch.aiExtractedData.faceEncoding)
-            : calculateFacialSimilarity(aiExtractedData, strongMatch.aiExtractedData)
-
         return NextResponse.json(
           {
             error:
               "A registration with highly similar facial features already exists. Multiple registrations with the same person are not allowed.",
             duplicateType: "facial_biometric_match",
             existingRegistration: strongMatch._id,
-            similarityScore: Math.round(similarityScore * 10) / 10,
+            similarityScore: calculateFacialSimilarity(aiExtractedData, strongMatch.aiExtractedData),
           },
           { status: 409 },
         )
@@ -196,8 +178,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Verification failed. Information mismatch detected." }, { status: 400 })
     }
 
-    // Generate unique registration hash and ID
-    const registrationId = "REG_" + Date.now() + "_" + Math.random().toString(36).substr(2, 9)
+    // Generate unique registration hash
     const registrationHash = crypto
       .createHash("sha256")
       .update(`${aiExtractedData.extractedIdNumber}-${userInputData.email}-${userInputData.mobileNumber}-${Date.now()}`)
@@ -205,7 +186,6 @@ export async function POST(request: NextRequest) {
 
     // Create comprehensive registration record with enhanced biometric data
     const registrationData = {
-      registrationId,
       registrationHash,
       userInputData: {
         fullName: userInputData.fullName,
@@ -227,28 +207,18 @@ export async function POST(request: NextRequest) {
         documentIntegrity: aiExtractedData.documentIntegrity || {},
         riskAssessment: aiExtractedData.riskAssessment || {},
         confidence: aiExtractedData.confidence,
-        // Mobile Face Lock Data
-        faceEncoding: aiExtractedData.faceEncoding || null,
-        livenessScore: aiExtractedData.livenessScore || null,
-        faceGeometry: aiExtractedData.faceGeometry || null,
-        faceQuality: aiExtractedData.faceQuality || null,
       },
       verificationScore,
       registrationDate: new Date(),
       status: "verified",
       ipAddress: request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "unknown",
       userAgent: request.headers.get("user-agent") || "unknown",
-      // Add security metadata with mobile face lock complexity
+      // Add security metadata
       securityMetadata: {
         documentAuthenticityScore: aiExtractedData.riskAssessment?.overallAuthenticityScore || 0,
         biometricComplexity: calculateBiometricComplexity(aiExtractedData),
         riskFlags: extractRiskFlags(aiExtractedData),
         verificationTimestamp: new Date(),
-        // Face lock specific metadata
-        faceEncodingLength: aiExtractedData.faceEncoding?.length || 0,
-        livenessVerified: (aiExtractedData.livenessScore || 0) >= 80,
-        faceQualityScore: aiExtractedData.faceQuality?.qualityScore || 0,
-        faceGeometryComplexity: calculateFaceGeometryComplexity(aiExtractedData.faceGeometry),
       },
     }
 
@@ -257,10 +227,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      registrationId,
+      registrationId: result.insertedId,
       registrationHash,
       verificationScore,
-      mongoId: result.insertedId,
     })
   } catch (error) {
     console.error("Registration error:", error)
@@ -270,29 +239,6 @@ export async function POST(request: NextRequest) {
       await client.close()
     }
   }
-}
-
-// Calculate face encoding similarity (mobile face lock style)
-function calculateFaceEncodingSimilarity(encoding1: number[], encoding2: number[]): number {
-  if (!encoding1 || !encoding2 || encoding1.length !== encoding2.length) {
-    return 0
-  }
-
-  // Calculate Euclidean distance between face encodings
-  let sumSquaredDiff = 0
-  for (let i = 0; i < encoding1.length; i++) {
-    const diff = encoding1[i] - encoding2[i]
-    sumSquaredDiff += diff * diff
-  }
-
-  const euclideanDistance = Math.sqrt(sumSquaredDiff)
-
-  // Convert distance to similarity percentage (lower distance = higher similarity)
-  // Typical face recognition threshold is around 0.6, so we scale accordingly
-  const maxDistance = 2.0 // Theoretical max for normalized encodings
-  const similarity = Math.max(0, (1 - euclideanDistance / maxDistance) * 100)
-
-  return similarity
 }
 
 function calculateVerificationScore(userInput: any, aiExtracted: any): number {
@@ -411,7 +357,7 @@ function calculateFacialSimilarity(profile1: any, profile2: any): number {
   return totalChecks > 0 ? (similarityScore / totalChecks) * 100 : 0
 }
 
-// Calculate biometric complexity score including mobile face lock data
+// Calculate biometric complexity score
 function calculateBiometricComplexity(extractedData: any): number {
   let complexity = 0
 
@@ -431,39 +377,6 @@ function calculateBiometricComplexity(extractedData: any): number {
       }
     })
   }
-
-  // Add mobile face lock complexity
-  if (extractedData.faceEncoding && extractedData.faceEncoding.length > 0) {
-    complexity += 20 // Face encoding adds significant complexity
-  }
-
-  if (extractedData.faceGeometry) {
-    Object.values(extractedData.faceGeometry).forEach((value) => {
-      if (typeof value === "number" && value > 0) {
-        complexity += 3
-      }
-    })
-  }
-
-  if (extractedData.livenessScore && extractedData.livenessScore > 60) {
-    complexity += 10 // High liveness score adds complexity
-  }
-
-  return Math.min(complexity, 100) // Cap at 100
-}
-
-// Calculate face geometry complexity
-function calculateFaceGeometryComplexity(faceGeometry: any): number {
-  if (!faceGeometry) return 0
-
-  let complexity = 0
-  const geometryFields = ["eyeDistance", "faceRatio", "noseToMouth", "faceWidth", "faceHeight"]
-
-  geometryFields.forEach((field) => {
-    if (faceGeometry[field] && typeof faceGeometry[field] === "number" && faceGeometry[field] > 0) {
-      complexity += 20 // Each valid geometry measurement adds complexity
-    }
-  })
 
   return Math.min(complexity, 100) // Cap at 100
 }
@@ -488,16 +401,6 @@ function extractRiskFlags(extractedData: any): string[] {
     if (markers.pixelConsistency === "inconsistent") flags.push("PIXEL_INCONSISTENCY")
     if (markers.lightingConsistency === "artificial") flags.push("ARTIFICIAL_LIGHTING")
     if (markers.edgeSharpness === "digital") flags.push("DIGITAL_EDGES")
-  }
-
-  // Face lock specific risk flags
-  if (extractedData.faceQuality) {
-    if (extractedData.faceQuality.clarity < 50) flags.push("LOW_FACE_CLARITY")
-    if (extractedData.faceQuality.qualityScore < 40) flags.push("LOW_FACE_QUALITY")
-  }
-
-  if (extractedData.livenessScore && extractedData.livenessScore < 60) {
-    flags.push("LOW_LIVENESS_SCORE")
   }
 
   return flags

@@ -82,21 +82,6 @@ type AIExtractedData = {
     overallAuthenticityScore: number
   }
   confidence: number
-  faceEncoding?: number[]
-  livenessScore?: number
-  faceGeometry?: {
-    eyeDistance?: number
-    faceRatio?: number
-    noseToMouth?: number
-    faceWidth?: number
-    faceHeight?: number
-  }
-  faceQuality?: {
-    clarity?: number
-    lighting?: number
-    angle?: number
-    qualityScore?: number
-  }
 }
 
 interface VerificationStepProps {
@@ -182,16 +167,10 @@ export function VerificationStep({
               <Scan className="h-5 w-5 text-purple-400" />
               Document Authenticity Analysis
             </CardTitle>
-            <CardDescription className="flex items-center gap-2 flex-wrap">
-              <span className="text-purple-200">Overall Authenticity Score:</span>
+            <CardDescription className="flex items-center gap-2">
+              <span className="text-purple-300">Overall Authenticity Score:</span>
               <Badge
-                className={`${
-                  aiExtractedData.riskAssessment.overallAuthenticityScore >= 80
-                    ? "bg-green-500"
-                    : aiExtractedData.riskAssessment.overallAuthenticityScore >= 60
-                      ? "bg-yellow-500"
-                      : "bg-red-500"
-                } text-white font-bold`}
+                className={`${getAuthenticityColor(aiExtractedData.riskAssessment.overallAuthenticityScore) === "text-green-400" ? "bg-green-500" : getAuthenticityColor(aiExtractedData.riskAssessment.overallAuthenticityScore) === "text-yellow-400" ? "bg-yellow-500" : "bg-red-500"} text-white font-bold`}
               >
                 {aiExtractedData.riskAssessment.overallAuthenticityScore}%
               </Badge>
@@ -200,8 +179,8 @@ export function VerificationStep({
           <CardContent className="pt-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <div className="space-y-2">
-                <p className="text-purple-200 font-medium flex items-center gap-2">
-                  <Brain className="h-4 w-4 text-purple-400" />
+                <p className="text-purple-300 font-medium flex items-center gap-2">
+                  <Brain className="h-4 w-4" />
                   Deepfake Risk
                 </p>
                 <Badge className={`${getRiskBadge(aiExtractedData.riskAssessment.deepfakeRisk)} text-white font-bold`}>
@@ -209,8 +188,8 @@ export function VerificationStep({
                 </Badge>
               </div>
               <div className="space-y-2">
-                <p className="text-purple-200 font-medium flex items-center gap-2">
-                  <Target className="h-4 w-4 text-purple-400" />
+                <p className="text-purple-300 font-medium flex items-center gap-2">
+                  <Target className="h-4 w-4" />
                   Photo Swap Risk
                 </p>
                 <Badge className={`${getRiskBadge(aiExtractedData.riskAssessment.photoSwapRisk)} text-white font-bold`}>
@@ -218,8 +197,8 @@ export function VerificationStep({
                 </Badge>
               </div>
               <div className="space-y-2">
-                <p className="text-purple-200 font-medium flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-purple-400" />
+                <p className="text-purple-300 font-medium flex items-center gap-2">
+                  <Activity className="h-4 w-4" />
                   Digital Manipulation
                 </p>
                 <Badge
@@ -373,149 +352,105 @@ export function VerificationStep({
         </Card>
       </div>
 
-      {/* Mobile-Style Face Lock Analysis */}
+      {/* Advanced Biometric Analysis */}
       <Card className="bg-gradient-to-br from-cyan-900/30 to-blue-900/30 border-cyan-500/30 backdrop-blur-sm">
         <CardHeader className="border-b border-cyan-500/20">
           <CardTitle className="text-lg flex items-center gap-2 text-white">
             <Eye className="h-5 w-5 text-cyan-400" />
-            Face Lock Biometric Profile
+            Advanced Biometric Profile
           </CardTitle>
           <CardDescription className="text-cyan-300">
-            Mobile-style facial recognition pattern analysis for secure identity verification
+            Comprehensive facial analysis for duplicate detection and authenticity verification
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-            {/* Face Encoding Pattern */}
+            {/* Face Metrics */}
             <div className="space-y-3">
               <h4 className="font-semibold text-cyan-300 flex items-center gap-2">
-                <Lock className="h-4 w-4" />
-                Face Pattern
+                <Target className="h-4 w-4" />
+                Face Metrics
               </h4>
               <div className="space-y-2">
                 <div>
-                  <span className="text-gray-400">Encoding Length:</span>
-                  <p className="text-white">{aiExtractedData?.faceEncoding?.length || 0} points</p>
+                  <span className="text-gray-400">Face Shape:</span>
+                  <p className="text-white capitalize">{aiExtractedData?.faceMetrics?.faceShape || "Not detected"}</p>
                 </div>
                 <div>
-                  <span className="text-gray-400">Pattern Hash:</span>
-                  <div className="text-white font-mono text-xs bg-gray-900/50 p-2 rounded break-all overflow-hidden">
-                    {aiExtractedData?.faceEncoding
-                      ?.slice(0, 6)
-                      .map((n) => Math.abs(n).toFixed(1))
-                      .join("") || "N/A"}
-                    ...
-                  </div>
+                  <span className="text-gray-400">Eye Distance:</span>
+                  <p className="text-white">{aiExtractedData?.faceMetrics?.eyeDistance || "Not measured"}</p>
                 </div>
                 <div>
-                  <span className="text-gray-400">Liveness Score:</span>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-white">{Math.round(aiExtractedData?.livenessScore || 0)}%</p>
-                    <Badge
-                      className={`${
-                        (aiExtractedData?.livenessScore || 0) >= 80
-                          ? "bg-green-500"
-                          : (aiExtractedData?.livenessScore || 0) >= 60
-                            ? "bg-yellow-500"
-                            : "bg-red-500"
-                      } text-white text-xs shrink-0`}
-                    >
-                      {(aiExtractedData?.livenessScore || 0) >= 80
-                        ? "Live"
-                        : (aiExtractedData?.livenessScore || 0) >= 60
-                          ? "Likely"
-                          : "Low"}
-                    </Badge>
-                  </div>
+                  <span className="text-gray-400">Eye Color:</span>
+                  <p className="text-white capitalize">{aiExtractedData?.faceMetrics?.eyeColor || "Not detected"}</p>
+                </div>
+                <div>
+                  <span className="text-gray-400">Skin Tone:</span>
+                  <p className="text-white">{aiExtractedData?.faceMetrics?.skinTone || "Not detected"}</p>
                 </div>
               </div>
             </div>
 
-            {/* Face Landmarks */}
+            {/* Biometric Markers */}
             <div className="space-y-3">
               <h4 className="font-semibold text-cyan-300 flex items-center gap-2">
-                <Target className="h-4 w-4" />
-                Key Landmarks
+                <Scan className="h-4 w-4" />
+                Biometric Markers
               </h4>
               <div className="space-y-2">
                 <div>
-                  <span className="text-gray-400">Eye Distance:</span>
-                  <p className="text-white">{aiExtractedData?.faceGeometry?.eyeDistance?.toFixed(1) || "N/A"} px</p>
+                  <span className="text-gray-400">Eyebrow Shape:</span>
+                  <p className="text-white">{aiExtractedData?.biometricMarkers?.eyebrowShape || "Not detected"}</p>
                 </div>
                 <div>
-                  <span className="text-gray-400">Face Ratio:</span>
-                  <p className="text-white">{aiExtractedData?.faceGeometry?.faceRatio?.toFixed(2) || "N/A"}</p>
+                  <span className="text-gray-400">Lip Shape:</span>
+                  <p className="text-white">{aiExtractedData?.biometricMarkers?.lipShape || "Not detected"}</p>
                 </div>
                 <div>
-                  <span className="text-gray-400">Nose-Mouth Distance:</span>
-                  <p className="text-white">{aiExtractedData?.faceGeometry?.noseToMouth?.toFixed(1) || "N/A"} px</p>
+                  <span className="text-gray-400">Chin Shape:</span>
+                  <p className="text-white capitalize">
+                    {aiExtractedData?.biometricMarkers?.chinShape || "Not detected"}
+                  </p>
                 </div>
                 <div>
-                  <span className="text-gray-400">Face Dimensions:</span>
-                  <p className="text-white text-xs break-all">
-                    {aiExtractedData?.faceGeometry?.faceWidth?.toFixed(0) || "N/A"} ×{" "}
-                    {aiExtractedData?.faceGeometry?.faceHeight?.toFixed(0) || "N/A"} px
+                  <span className="text-gray-400">Cheekbones:</span>
+                  <p className="text-white">
+                    {aiExtractedData?.biometricMarkers?.cheekboneProminence || "Not detected"}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Image Quality */}
+            {/* Authenticity Markers */}
             <div className="space-y-3">
               <h4 className="font-semibold text-cyan-300 flex items-center gap-2">
-                <Activity className="h-4 w-4" />
-                Image Quality
+                <Lock className="h-4 w-4" />
+                Authenticity Markers
               </h4>
               <div className="space-y-2">
                 <div>
-                  <span className="text-gray-400">Clarity Score:</span>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-white">{Math.round(aiExtractedData?.faceQuality?.clarity || 0)}%</p>
-                    <Badge
-                      className={`${
-                        (aiExtractedData?.faceQuality?.clarity || 0) >= 70
-                          ? "bg-green-500"
-                          : (aiExtractedData?.faceQuality?.clarity || 0) >= 50
-                            ? "bg-yellow-500"
-                            : "bg-red-500"
-                      } text-white text-xs shrink-0`}
-                    >
-                      {(aiExtractedData?.faceQuality?.clarity || 0) >= 70
-                        ? "Sharp"
-                        : (aiExtractedData?.faceQuality?.clarity || 0) >= 50
-                          ? "Acceptable"
-                          : "Poor"}
-                    </Badge>
-                  </div>
+                  <span className="text-gray-400">Pixel Consistency:</span>
+                  <p className="text-white capitalize">
+                    {aiExtractedData?.authenticityMarkers?.pixelConsistency || "Not analyzed"}
+                  </p>
                 </div>
                 <div>
                   <span className="text-gray-400">Lighting:</span>
-                  <p className="text-white">{Math.round(aiExtractedData?.faceQuality?.lighting || 0)}%</p>
+                  <p className="text-white capitalize">
+                    {aiExtractedData?.authenticityMarkers?.lightingConsistency || "Not analyzed"}
+                  </p>
                 </div>
                 <div>
-                  <span className="text-gray-400">Face Angle:</span>
-                  <p className="text-white">{Math.round(aiExtractedData?.faceQuality?.angle || 0)}°</p>
+                  <span className="text-gray-400">Edge Sharpness:</span>
+                  <p className="text-white capitalize">
+                    {aiExtractedData?.authenticityMarkers?.edgeSharpness || "Not analyzed"}
+                  </p>
                 </div>
                 <div>
-                  <span className="text-gray-400">Overall Quality:</span>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-white">{Math.round(aiExtractedData?.faceQuality?.qualityScore || 0)}%</p>
-                    <Badge
-                      className={`${
-                        (aiExtractedData?.faceQuality?.qualityScore || 0) >= 70
-                          ? "bg-green-500"
-                          : (aiExtractedData?.faceQuality?.qualityScore || 0) >= 40
-                            ? "bg-yellow-500"
-                            : "bg-red-500"
-                      } text-white text-xs shrink-0`}
-                    >
-                      {(aiExtractedData?.faceQuality?.qualityScore || 0) >= 70
-                        ? "Excellent"
-                        : (aiExtractedData?.faceQuality?.qualityScore || 0) >= 40
-                          ? "Acceptable"
-                          : "Poor"}
-                    </Badge>
-                  </div>
+                  <span className="text-gray-400">Micro-expressions:</span>
+                  <p className="text-white capitalize">
+                    {aiExtractedData?.authenticityMarkers?.microExpressions || "Not detected"}
+                  </p>
                 </div>
               </div>
             </div>
@@ -524,8 +459,8 @@ export function VerificationStep({
           <div className="mt-6 p-4 bg-cyan-900/20 rounded-lg">
             <p className="text-xs text-cyan-200 flex items-center gap-2">
               <Shield className="h-3 w-3" />
-              This face lock pattern is similar to mobile device facial recognition. The numerical encoding creates a
-              unique biometric signature for secure identity verification and duplicate prevention.
+              This comprehensive biometric data is used for advanced duplicate detection, deepfake prevention, and
+              document authenticity verification. All data is encrypted and processed according to privacy regulations.
             </p>
           </div>
         </CardContent>
@@ -558,10 +493,10 @@ export function VerificationStep({
           <div className="flex items-center gap-3 text-green-300">
             <CheckCircle className="h-6 w-6" />
             <div>
-              <p className="font-bold text-lg">Face Lock Verification Complete</p>
+              <p className="font-bold text-lg">Advanced Biometric Verification Complete</p>
               <p className="text-sm text-green-400 mt-1">
-                Document verified, mobile-style facial pattern captured, image quality confirmed, and duplicate checks
-                passed.
+                Document verified, comprehensive facial biometrics captured, authenticity confirmed, and duplicate
+                checks passed.
               </p>
             </div>
             <Zap className="h-5 w-5 text-yellow-400 animate-pulse ml-auto" />
